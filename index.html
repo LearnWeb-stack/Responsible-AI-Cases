@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Responsible AI Investigation Lab</title>
+<style>
+:root{
+ --nav:#0f172a;--nav2:#1e293b;--bg:#f8fafc;--panel:#fff;--ink:#182233;--muted:#5f6b7c;
+ --line:#d8e1eb;--blue:#2563eb;--blue2:#dbeafe;--green:#047857;--green2:#d1fae5;
+ --red:#b42318;--red2:#fee4e2;--amber:#966600;--amber2:#fef3c7;--purple:#6d28d9;--purple2:#ede9fe;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink);line-height:1.62}
+button,input,select,textarea{font:inherit}
+a{color:#174ea6}
+.app{display:grid;grid-template-columns:305px 1fr;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;background:var(--nav);color:#eef2ff;padding:18px 14px}
+.brand{padding:8px 10px 15px;border-bottom:1px solid #334155}
+.brand h1{font-size:1.15rem;margin:0 0 5px}.brand p{margin:0;color:#b9c5d6;font-size:.84rem}
+.progressBox{margin:14px 8px;padding:12px;border:1px solid #334155;border-radius:12px;background:#0b1220}
+.track{height:10px;background:#28364a;border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#60a5fa,#34d399);transition:.25s}
+#progressText{font-size:.8rem;color:#c3cfdf;margin-top:6px}
+.navbtn{display:block;width:100%;text-align:left;border:0;background:transparent;color:#dbe5f2;padding:9px 10px;border-radius:8px;cursor:pointer}
+.navbtn:hover,.navbtn.active{background:var(--nav2);color:#fff}
+main{max-width:1450px;padding:28px clamp(18px,4vw,55px) 70px}
+.ttsbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{border:1px solid #b8c6d8;background:#fff;color:#1f2937;border-radius:9px;padding:9px 12px;cursor:pointer}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.term{background:#eef2ff}.btn.selected{outline:3px solid #60a5fa}
+.hero{background:linear-gradient(135deg,#eaf2ff,#fff 48%,#ecfdf5);border:1px solid var(--line);border-radius:22px;padding:30px}
+.hero h2{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:0 0 12px}.hero p{font-size:1.05rem;max-width:1000px;color:#3e4c61}
+.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.badge{display:inline-block;background:#fff;border:1px solid #cad5e2;border-radius:999px;padding:6px 9px;font-size:.8rem}
+section{margin-top:30px;scroll-margin-top:18px}.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:12px}.sectionHead h2{margin:0;font-size:1.7rem}.sectionHead p{margin:0;color:var(--muted);max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:13px}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.card h3{margin:0 0 7px}
+.soft{background:#f2f7fd;border:1px solid #dbe6f2;border-radius:13px;padding:14px}.callout{border-left:5px solid var(--blue);background:#edf5ff;padding:14px;border-radius:9px}.callout.warn{border-left-color:#d19b17;background:var(--amber2)}.callout.good{border-left-color:var(--green);background:var(--green2)}.callout.bad{border-left-color:var(--red);background:var(--red2)}
+.small{font-size:.87rem;color:var(--muted)}.compare{overflow:auto}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}th,td{padding:11px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}th{background:#edf3fa}
+.choice{display:block;width:100%;text-align:left;border:1px solid #c6d1df;background:#fff;color:#1f2937;border-radius:10px;padding:9px 11px;margin:6px 0;cursor:pointer}.choice.correct{background:var(--green2);border-color:#4fa87a}.choice.wrong{background:var(--red2);border-color:#d98d86}
+.feedback{display:none;margin-top:8px;padding:9px;border-radius:8px;background:#eef4fb}.feedback.show{display:block}
+.flash{min-height:170px;border:2px solid #93b4e8;border-radius:14px;background:#eff6ff;padding:22px;display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer}
+.target{border:2px dashed #cbd5e1;border-radius:10px;padding:12px;min-height:65px;background:#fff;cursor:pointer}.target.done{border-style:solid;border-color:#4fa87a;background:#ecfdf5}
+.barWrap{display:grid;gap:10px;margin-top:10px}.barrow{display:grid;grid-template-columns:120px 1fr 55px;gap:9px;align-items:center}.bartrack{height:18px;background:#e2e8f0;border-radius:999px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#60a5fa,#8b5cf6)}
+.metric{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0}.metric:last-child{border:0}
+.org{border-top:4px solid var(--purple)}.sourceLinks a{display:inline-block;margin:4px 6px 4px 0;background:#edf4ff;border:1px solid #c7d7ef;border-radius:8px;padding:7px 10px;text-decoration:none}
+.step{display:flex;gap:12px;align-items:flex-start;margin:11px 0}.num{width:34px;height:34px;border-radius:50%;background:#173b6c;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;font-weight:bold}
+textarea{width:100%;min-height:90px;border:1px solid #c8d3e0;border-radius:9px;padding:9px}
+.quizQ{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}.quizQ label{display:block;padding:5px 0}.score{font-size:1.15rem;font-weight:bold;margin-top:12px}
+details{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;margin:8px 0}summary{cursor:pointer;font-weight:bold}
+@media(max-width:950px){.app{display:block}aside{position:relative;height:auto}.navwrap{display:flex;overflow:auto}.navbtn{min-width:max-content}main{padding:20px}}
+@media print{aside,.ttsbar,.btn,#gradeQuiz,#resetQuiz,#checkImpact,#checkDataset{display:none!important}.app{display:block}main{max-width:none;padding:0}body{background:#fff;color:#000}.card,.soft,.callout,.hero,.quizQ,table{background:#fff!important;color:#000!important;box-shadow:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+<div class="brand"><h1>Responsible AI Investigation Lab</h1><p>Bias • Ethics Cases • Organizations • Societal Impact</p></div>
+<div class="progressBox"><div class="track"><div class="fill" id="fill"></div></div><div id="progressText">0% complete • 0/8 activities</div></div>
+<div class="navwrap">
+<button class="navbtn active" data-go="start">Start</button>
+<button class="navbtn" data-go="vocab">Essential Vocabulary</button>
+<button class="navbtn" data-go="biasLearn">Biased Data</button>
+<button class="navbtn" data-go="datasetLab">Dataset Investigation</button>
+<button class="navbtn" data-go="biasPractice">Bias Practice</button>
+<button class="navbtn" data-go="caseStudy">Real Ethics Case</button>
+<button class="navbtn" data-go="stakeholders">Stakeholder Lab</button>
+<button class="navbtn" data-go="organizations">NIST / OECD / EU / IEEE</button>
+<button class="navbtn" data-go="orgMatch">Organization Match</button>
+<button class="navbtn" data-go="impact">Societal Impact Analysis</button>
+<button class="navbtn" data-go="flashcards">Flashcards</button>
+<button class="navbtn" data-go="quiz">Final Quiz</button>
+<button class="navbtn" data-go="glossary">Glossary</button>
+</div>
+</aside>
+
+<main>
+<div class="ttsbar">
+<button class="btn primary" id="readBtn">🔊 Read Current Section</button>
+<button class="btn" id="pauseBtn">⏸ Pause</button>
+<button class="btn" id="resumeBtn">▶ Resume</button>
+<button class="btn" id="stopBtn">⏹ Stop</button>
+<label class="small">Speed <select id="rate"><option value=".8">0.8×</option><option value="1" selected>1×</option><option value="1.2">1.2×</option><option value="1.4">1.4×</option></select></label>
+<button class="btn" id="printBtn">🖨 Print Lesson</button>
+</div>
+
+<section id="start">
+<div class="hero">
+<span class="badge">Learning Objective</span>
+<h2>Investigate bias, analyze AI ethics cases, recognize Responsible AI organizations, and evaluate societal impacts.</h2>
+<p>This app is designed around four specific learning targets. You will investigate biased and unrepresentative data, analyze a documented AI ethics case, learn how NIST, OECD, the EU AI Act, and IEEE shape Responsible AI, and evaluate an AI-assisted decision from different societal and ethical perspectives.</p>
+<div class="badges"><span class="badge">Biased Data</span><span class="badge">Stakeholders</span><span class="badge">Harms</span><span class="badge">NIST</span><span class="badge">OECD</span><span class="badge">EU AI Act</span><span class="badge">IEEE</span><span class="badge">Societal Impact</span></div>
+</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>2. Biased Data Investigation</h3><p><b>I am learning to</b> identify how biased or unrepresentative data can influence AI outputs and create unfair or harmful effects for individuals or groups.</p></div>
+<div class="card"><h3>3. Ethics Case Study</h3><p><b>I am learning to</b> identify stakeholders, causes, harms, and people or groups affected by an AI system.</p></div>
+<div class="card"><h3>4. Responsible AI Organizations</h3><p><b>I am learning to</b> recognize NIST, OECD, the EU AI Act, and IEEE and explain how frameworks, principles, standards, and regulations shape practice.</p></div>
+<div class="card"><h3>5. Societal & Ethical Impact</h3><p><b>I am learning to</b> evaluate AI decisions by considering who benefits, who may be harmed, fairness, rights, safety, access, transparency, and consequences.</p></div>
+</div>
+</section>
+
+
+<section id="vocab">
+<div class="sectionHead"><div><h2>Essential Vocabulary Before You Investigate Bias</h2><p>Learn these terms first so the biased-data activities and case studies make sense.</p></div></div>
+
+<div class="callout"><b>Key idea:</b> Historical data tells us what happened in the past. It does <b>not</b> automatically tell us what is fair, what should happen in the future, or what caused the outcome.</div>
+
+<div class="grid" style="margin-top:14px">
+<div class="card">
+<h3>Historical Data</h3>
+<p><b>Meaning:</b> Information collected from events, decisions, or outcomes that happened in the past.</p>
+<p class="small"><b>Example:</b> A company uses ten years of old résumés and hiring decisions to train a new hiring model.</p>
+<p class="small"><b>Remember:</b> Historical data is a <b>record of the past</b>, not a definition of what is fair.</p>
+</div>
+
+<div class="card">
+<h3>Historical Bias</h3>
+<p><b>Meaning:</b> When past inequalities or unfair decisions are recorded in data and an AI learns those patterns.</p>
+<p class="small"><b>Example:</b> If a company historically hired mostly men for engineering jobs, the data may teach the model that patterns associated with men are more desirable.</p>
+</div>
+
+<div class="card">
+<h3>Feature</h3>
+<p><b>Meaning:</b> A piece of information the model uses to make a prediction.</p>
+<p class="small"><b>Examples:</b> GPA, attendance, years of experience, résumé keywords, age of equipment, or number of missed payments.</p>
+</div>
+
+<div class="card">
+<h3>Target Variable</h3>
+<p><b>Meaning:</b> What the model is trying to predict.</p>
+<p class="small"><b>Examples:</b> “Will this customer repay the loan?” or “Is this student at risk of failing?”</p>
+<p class="small"><b>Important:</b> Choosing the wrong target can create an ethical problem even if the model predicts it accurately.</p>
+</div>
+
+<div class="card">
+<h3>Proxy / Proxy Variable</h3>
+<p><b>Meaning:</b> A measurable piece of information used as a stand-in for something else.</p>
+<p class="small"><b>Example:</b> Healthcare spending may be used as a proxy for healthcare need.</p>
+<p class="small"><b>Problem:</b> A proxy can be convenient without being truly equivalent to what we care about.</p>
+</div>
+
+<div class="card">
+<h3>Training Data</h3>
+<p><b>Meaning:</b> The examples used to teach a model patterns.</p>
+<p class="small"><b>Example:</b> Thousands of labeled emails used to teach a spam-detection model.</p>
+</div>
+
+<div class="card">
+<h3>Label</h3>
+<p><b>Meaning:</b> The answer or category attached to a training example.</p>
+<p class="small"><b>Examples:</b> “spam/not spam,” “hired/not hired,” or “fraud/not fraud.”</p>
+<p class="small"><b>Risk:</b> If human labels are inconsistent or biased, the model can learn that bias.</p>
+</div>
+
+<div class="card">
+<h3>Representative Data</h3>
+<p><b>Meaning:</b> Data that adequately reflects the people, environments, and situations where the AI will actually be used.</p>
+<p class="small"><b>Example:</b> A speech model used nationwide should be tested across many accents, ages, speech patterns, and recording conditions.</p>
+</div>
+
+<div class="card">
+<h3>Underrepresented Group</h3>
+<p><b>Meaning:</b> A group that appears too little in the dataset for the model to learn its patterns reliably.</p>
+<p class="small"><b>Example:</b> If only 3% of training images show one skin tone, the model may perform worse for that group.</p>
+</div>
+
+<div class="card">
+<h3>Sampling Bias</h3>
+<p><b>Meaning:</b> Bias caused by how examples were selected for a dataset.</p>
+<p class="small"><b>Example:</b> A survey about internet quality is answered mainly by people who already have reliable internet.</p>
+</div>
+
+<div class="card">
+<h3>Measurement Bias</h3>
+<p><b>Meaning:</b> The thing being measured does not accurately represent what we really care about.</p>
+<p class="small"><b>Example:</b> Using “time logged into a course website” as the main measure of how much a student learned.</p>
+</div>
+
+<div class="card">
+<h3>Label Bias</h3>
+<p><b>Meaning:</b> Human-assigned answers or categories contain inconsistent judgments, stereotypes, or past unfair decisions.</p>
+<p class="small"><b>Example:</b> Moderators label the same style of language as “aggressive” more often for one dialect.</p>
+</div>
+
+<div class="card">
+<h3>Selection Rate</h3>
+<p><b>Meaning:</b> The percentage of a group receiving a particular outcome.</p>
+<p class="small"><b>Example:</b> If 60 of 100 applicants in Group A are selected, the selection rate is 60%.</p>
+</div>
+
+<div class="card">
+<h3>False Positive</h3>
+<p><b>Meaning:</b> The AI predicts “yes” when the correct answer is “no.”</p>
+<p class="small"><b>Example:</b> A fraud system flags a legitimate purchase as fraud.</p>
+</div>
+
+<div class="card">
+<h3>False Negative</h3>
+<p><b>Meaning:</b> The AI predicts “no” when the correct answer is “yes.”</p>
+<p class="small"><b>Example:</b> A disease-detection system misses a patient who actually has the disease.</p>
+</div>
+
+<div class="card">
+<h3>Subgroup Testing</h3>
+<p><b>Meaning:</b> Checking model performance separately for different relevant groups instead of only looking at overall accuracy.</p>
+<p class="small"><b>Example:</b> Comparing error rates across age groups, accents, devices, or demographic populations.</p>
+</div>
+
+<div class="card">
+<h3>Correlation</h3>
+<p><b>Meaning:</b> Two things tend to occur together.</p>
+<p class="small"><b>Important:</b> Correlation does not automatically mean one thing caused the other.</p>
+<p class="small"><b>Example:</b> Students who log in more may also earn higher grades, but login time itself may not cause learning.</p>
+</div>
+
+<div class="card">
+<h3>Model Output</h3>
+<p><b>Meaning:</b> The prediction, score, classification, recommendation, or generated response produced by the AI.</p>
+<p class="small"><b>Examples:</b> “High risk,” “82% chance,” “approve,” “reject,” or a generated paragraph.</p>
+</div>
+</div>
+
+<div class="callout warn" style="margin-top:14px">
+<b>Proxy example to remember:</b><br>
+What we really want to know: <b>Who is sick and needs more care?</b><br>
+What is easier to measure: <b>How much money was spent on healthcare?</b><br><br>
+If a model uses <b>healthcare cost as a proxy for healthcare need</b>, the model may underestimate people who need care but historically had less access to healthcare. <b>Cost ≠ need.</b>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3>Interactive Check 1 — Feature or Target?</h3>
+<div id="featureTargetArea"></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3>Interactive Check 2 — Good Proxy or Risky Proxy?</h3>
+<div id="proxyCheckArea"></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3>Interactive Check 3 — Vocabulary Match</h3>
+<div id="vocabTerms" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px"></div>
+<div class="grid" id="vocabTargets"></div>
+<p id="vocabStatus"></p>
+</div>
+</section>
+
+<section id="biasLearn">
+<div class="sectionHead"><div><h2>1. What Does “Biased Data” Mean?</h2><p>Bias is not only offensive data. It can come from who is missing, what was measured, how labels were assigned, or what past decisions the data records.</p></div></div>
+<div class="callout"><b>Simple definition:</b> <b>Biased or unrepresentative data</b> is data that systematically gives the AI an incomplete, distorted, or unfair picture of the real world it will be used in.</div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>Representation Bias</h3><p>Some people, situations, environments, or languages are underrepresented.</p><p class="small"><b>Example:</b> A speech model is trained mostly on one accent and performs poorly for others.</p></div>
+<div class="card"><h3>Historical Bias</h3><p>The dataset records past decisions or social patterns that were already unequal.</p><p class="small"><b>Example:</b> Past hiring data may reflect a workforce that historically hired more men.</p></div>
+<div class="card"><h3>Measurement Bias</h3><p>The variable being measured is not a good measure of what we really care about.</p><p class="small"><b>Example:</b> Using “time logged into a learning platform” as a measure of how much a student learned.</p></div>
+<div class="card"><h3>Label Bias</h3><p>Human labels may contain inconsistent judgments or stereotypes.</p><p class="small"><b>Example:</b> Two reviewers label similar comments differently because they interpret tone or dialect differently.</p></div>
+<div class="card"><h3>Sampling Bias</h3><p>The sample was collected in a way that favors certain people or situations.</p><p class="small"><b>Example:</b> A survey about internet quality is completed mainly by people who already have reliable internet access.</p></div>
+<div class="card"><h3>Proxy Bias</h3><p>A feature indirectly represents something else and carries existing inequality into the model.</p><p class="small"><b>Example:</b> Healthcare spending may be used as a proxy for health need even though access to healthcare affects spending.</p></div>
+</div>
+<div class="callout warn" style="margin-top:14px"><b>Important:</b> A dataset can be factually accurate and still produce unfair AI. If the historical world contains unequal opportunity, accurately recording that history may teach the model to reproduce it.</div>
+</section>
+
+<section id="datasetLab">
+<div class="sectionHead"><div><h2>2. Interactive Biased Data Investigation</h2><p>Inspect this simulated hiring dataset. The numbers are fictional for learning purposes.</p></div></div>
+<div class="grid">
+<div class="card">
+<h3>Training Data</h3>
+<p>The company trains a résumé-ranking model using examples from employees hired during the last 10 years.</p>
+<div class="metric"><span>Group A examples</span><b id="aCount">80</b></div>
+<div class="metric"><span>Group B examples</span><b id="bCount">20</b></div>
+<div class="metric"><span>Group A promoted in history</span><b>60%</b></div>
+<div class="metric"><span>Group B promoted in history</span><b>35%</b></div>
+<label>Change Group B representation: <b id="repLabel">20%</b></label>
+<input id="repSlider" type="range" min="10" max="50" value="20" style="width:100%">
+<label>Historical promotion gap: <b id="gapLabel">25 points</b></label>
+<input id="gapSlider" type="range" min="0" max="35" value="25" style="width:100%">
+</div>
+<div class="card">
+<h3>Simulated Model Outcome</h3>
+<div class="barWrap">
+<div class="barrow"><span>Group A selected</span><div class="bartrack"><div class="bar" id="aBar"></div></div><b id="aRate"></b></div>
+<div class="barrow"><span>Group B selected</span><div class="bartrack"><div class="bar" id="bBar"></div></div><b id="bRate"></b></div>
+</div>
+<div id="dataMessage" class="callout warn" style="margin-top:14px"></div>
+<p class="small">This is a teaching simulation, not a real hiring algorithm. Its purpose is to show how representation and historical patterns can influence a learned decision rule.</p>
+</div>
+</div>
+<div class="card" style="margin-top:14px">
+<h3>Investigate the Dataset</h3>
+<p>Select every concern you would investigate before trusting the model.</p>
+<label><input class="dataCheck" type="checkbox" value="good"> Is Group B represented well enough in the training data?</label><br>
+<label><input class="dataCheck" type="checkbox" value="good"> Do historical promotions reflect actual job performance or past unequal opportunity?</label><br>
+<label><input class="dataCheck" type="checkbox" value="good"> Are résumé features acting as proxies for group membership?</label><br>
+<label><input class="dataCheck" type="checkbox" value="bad"> Is the model's overall accuracy high enough that subgroup testing is unnecessary?</label><br>
+<label><input class="dataCheck" type="checkbox" value="good"> Are selection rates and error rates different across groups?</label><br>
+<label><input class="dataCheck" type="checkbox" value="good"> Was the model tested on new, representative applicants?</label><br>
+<button class="btn primary" id="checkDataset" style="margin-top:10px">Check Investigation</button>
+<div id="datasetFeedback"></div>
+</div>
+</section>
+
+<section id="biasPractice">
+<div class="sectionHead"><div><h2>3. Bias Detective Practice</h2><p>Choose the strongest type of data problem. Each question has four choices.</p></div></div>
+<div id="biasScenarioArea"></div>
+</section>
+
+<section id="caseStudy">
+<div class="sectionHead"><div><h2>4. Real AI Ethics Case Study: Amazon Recruiting Tool</h2><p>Analyze a documented case rather than a fictional ethics problem.</p></div></div>
+<div class="callout"><b>The question:</b> What happens when an AI learns from historical hiring data that already contains unequal representation?</div>
+
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>What Amazon was trying to do</h3><p>Amazon developed an experimental machine-learning recruiting tool intended to help rank job applicants. Reuters reported that the system scored candidates from one to five stars.</p></div>
+<div class="card"><h3>What data it learned from</h3><p>The model used patterns from roughly ten years of résumés. Technical roles had been male-dominated, so the examples did not provide a neutral picture of who could be successful.</p></div>
+</div>
+
+<h3>What went wrong?</h3>
+<p>Reuters reported that Amazon's machine-learning specialists discovered that the system was not rating candidates in a gender-neutral way. It learned to penalize terms associated with women, including the word “women's” in phrases such as “women's chess club captain,” and reportedly downgraded graduates of two all-women's colleges.</p>
+<div class="callout warn"><b>Why this is an ethics problem:</b> The AI was being designed to influence access to employment. If historical patterns caused equally capable people to receive lower rankings, the system could reproduce past inequality at scale.</div>
+
+<h3>Stakeholders</h3>
+<div class="grid">
+<div class="card"><b>Applicants</b><p>Could gain or lose access to interviews and employment opportunities.</p></div>
+<div class="card"><b>Recruiters</b><p>Could rely on rankings without realizing which patterns the model learned.</p></div>
+<div class="card"><b>Amazon</b><p>Owned the system, its development process, testing, and deployment decision.</p></div>
+<div class="card"><b>Employees & society</b><p>Hiring decisions shape workplace diversity, economic opportunity, and trust in automated hiring.</p></div>
+</div>
+
+<h3>What contributed to the problem?</h3>
+<ul>
+<li><b>Historical bias:</b> past hiring data reflected a male-dominated technical workforce.</li>
+<li><b>Representation imbalance:</b> the model saw many more examples associated with men.</li>
+<li><b>Proxy features:</b> removing a “gender” field would not necessarily remove words, schools, clubs, or activities correlated with gender.</li>
+<li><b>Automation risk:</b> recruiters might treat a model ranking as objective even when it learned historical inequalities.</li>
+</ul>
+
+<h3>What happened next?</h3>
+<p>Reuters reported that engineers tried to make known gender-related terms neutral, but the team could not guarantee that the model would not find other discriminatory proxies. Amazon ultimately abandoned the experimental ranking project for the intended use.</p>
+<div class="callout good"><b>Ethics lesson:</b> Responsible action does not always mean “fix the model and deploy it.” Sometimes the correct decision is <b>do not deploy</b> when risk cannot be controlled well enough.</div>
+
+<div class="sourceLinks">
+<a href="https://www.reuters.com/article/world/insight-amazon-scraps-secret-ai-recruiting-tool-that-showed-bias-against-women-idUSKCN1MK0AG/" target="_blank" rel="noopener">Reuters — Amazon Recruiting Investigation</a>
+</div>
+
+<h3 style="margin-top:18px">Optional Second Case: Healthcare Proxy Bias</h3>
+<p>A 2019 peer-reviewed <i>Science</i> study found racial bias in a widely used healthcare risk algorithm. The model predicted future healthcare <b>cost</b> as a proxy for healthcare <b>need</b>. At the same risk score, Black patients were sicker than White patients. The researchers found that changing the target away from cost could substantially reduce the identified bias.</p>
+<div class="callout"><b>Connection:</b> Amazon illustrates biased historical examples and proxies in hiring. The healthcare case shows that even if the training sample looks large, choosing the <b>wrong target variable</b> can create unfair outcomes.</div>
+<div class="sourceLinks"><a href="https://www.science.org/doi/10.1126/science.aax2342" target="_blank" rel="noopener">Science — Obermeyer et al. (2019)</a></div>
+</section>
+
+<section id="stakeholders">
+<div class="sectionHead"><div><h2>5. Stakeholder & Harm Analysis</h2><p>Show that you can analyze the ethics case rather than only retell it.</p></div></div>
+<div id="stakeholderQuestions"></div>
+</section>
+
+<section id="organizations">
+<div class="sectionHead"><div><h2>6. Responsible AI Organizations</h2><p>NIST, OECD, the EU AI Act, and IEEE influence Responsible AI in different ways.</p></div></div>
+<div class="callout"><b>Memory rule:</b> <b>NIST = framework</b> • <b>OECD = international principles</b> • <b>EU AI Act = regulation/law</b> • <b>IEEE = technical/ethical standards</b>.</div>
+
+<div class="grid" style="margin-top:14px">
+<div class="card org">
+<h3>NIST</h3>
+<p><b>Full name:</b> National Institute of Standards and Technology, a U.S. government agency.</p>
+<p><b>Major contribution:</b> The NIST AI Risk Management Framework (AI RMF) helps organizations manage AI risk and build trustworthiness into the design, development, use, and evaluation of AI systems.</p>
+<p><b>Key functions:</b> Govern, Map, Measure, Manage.</p>
+<p><b>Influence:</b> It is voluntary guidance, not a general AI law. Organizations can use it to structure governance, testing, risk assessment, and monitoring.</p>
+</div>
+<div class="card org">
+<h3>OECD</h3>
+<p><b>Full name:</b> Organisation for Economic Co-operation and Development.</p>
+<p><b>Major contribution:</b> OECD AI Principles promote innovative and trustworthy AI that respects human rights and democratic values.</p>
+<p><b>Influence:</b> Governments use these principles as a global policy reference when developing national AI strategies and governance approaches.</p>
+<p><b>Think:</b> international policy principles rather than a model-testing checklist.</p>
+</div>
+<div class="card org">
+<h3>EU AI Act</h3>
+<p><b>What it is:</b> A European Union legal framework regulating AI using a risk-based approach.</p>
+<p><b>Major idea:</b> Different uses face different obligations depending on their risk. Some uses are prohibited, high-risk systems receive significant requirements, and transparency obligations apply to certain systems.</p>
+<p><b>Influence:</b> Unlike voluntary frameworks, the AI Act creates legal obligations for organizations within its scope.</p>
+<p><b>Think:</b> regulation and enforceable requirements.</p>
+</div>
+<div class="card org">
+<h3>IEEE</h3>
+<p><b>Full name:</b> Institute of Electrical and Electronics Engineers.</p>
+<p><b>Major contribution:</b> IEEE develops technical standards and guidance, including the IEEE 7000 series addressing ethical and societal considerations such as transparency, privacy, algorithmic bias, and accountability.</p>
+<p><b>Influence:</b> Standards help engineers and organizations translate ethical goals into technical and organizational practices.</p>
+<p><b>Think:</b> engineering standards and professional practice.</p>
+</div>
+</div>
+
+<div class="compare" style="margin-top:14px"><table>
+<thead><tr><th>Organization</th><th>Main Tool</th><th>Type of Influence</th><th>Easy Memory</th></tr></thead>
+<tbody>
+<tr><td>NIST</td><td>AI Risk Management Framework</td><td>Voluntary risk-management framework</td><td>How do we manage AI risk?</td></tr>
+<tr><td>OECD</td><td>OECD AI Principles</td><td>International policy principles</td><td>What values should trustworthy AI support?</td></tr>
+<tr><td>EU</td><td>EU AI Act</td><td>Binding legal regulation within scope</td><td>What AI practices are legally required/restricted?</td></tr>
+<tr><td>IEEE</td><td>Standards, including IEEE 7000 series</td><td>Technical/professional standards</td><td>How can engineers operationalize ethical requirements?</td></tr>
+</tbody></table></div>
+
+<div class="sourceLinks" style="margin-top:14px">
+<a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener">NIST AI RMF</a>
+<a href="https://airc.nist.gov/" target="_blank" rel="noopener">NIST AI Resource Center</a>
+<a href="https://oecd.ai/en/ai-principles" target="_blank" rel="noopener">OECD AI Principles</a>
+<a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai" target="_blank" rel="noopener">European Commission — AI Act</a>
+<a href="https://standards.ieee.org/beyond-standards/ai-ethics-and-governance-where-to-start-in-your-organization/" target="_blank" rel="noopener">IEEE — AI Ethics & Governance</a>
+<a href="https://standards.ieee.org/industry-connections/activities/ieee-global-initiative/" target="_blank" rel="noopener">IEEE Global Initiative</a>
+</div>
+</section>
+
+<section id="orgMatch">
+<div class="sectionHead"><div><h2>7. Organization Matching Challenge</h2><p>Select an organization, then match it to the correct description.</p></div></div>
+<div id="orgTerms" style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px"></div>
+<div class="grid" id="orgTargets"></div>
+<p id="orgStatus"></p>
+</section>
+
+<section id="impact">
+<div class="sectionHead"><div><h2>8. Societal & Ethical Impact Analysis</h2><p>Evaluate one AI-assisted decision from different perspectives.</p></div></div>
+<div class="callout"><b>Scenario:</b> A school district wants to use an AI model to identify students at risk of failing. The model uses attendance, grades, assignment submission, learning-platform activity, disciplinary history, and home internet activity. Students with a high-risk score are automatically placed into a mandatory intervention program.</div>
+
+<div class="grid" style="margin-top:14px">
+<div class="card"><h3>Student Perspective</h3><p>Could inaccurate data label a student unfairly? Can the student challenge the score? Could the label affect dignity or future expectations?</p></div>
+<div class="card"><h3>Teacher Perspective</h3><p>Could the model help identify students who need support earlier? Could teachers over-trust the score and overlook context?</p></div>
+<div class="card"><h3>Family Perspective</h3><p>Do families understand what data is collected? Could limited home internet access be mistaken for low engagement?</p></div>
+<div class="card"><h3>School Perspective</h3><p>Could resources be targeted more effectively? Who is accountable when the model is wrong?</p></div>
+</div>
+
+<h3 style="margin-top:18px">Seven Lenses for Societal & Ethical Evaluation</h3>
+<div class="grid">
+<div class="card"><b>Fairness</b><p>Are some student groups flagged more often for reasons unrelated to actual learning need?</p></div>
+<div class="card"><b>Rights & Privacy</b><p>Should the school collect home internet activity? Is the data necessary and appropriate?</p></div>
+<div class="card"><b>Safety & Well-being</b><p>Could labeling create stigma, stress, or punishment rather than support?</p></div>
+<div class="card"><b>Access</b><p>Do differences in devices, internet access, disability, or language affect the data?</p></div>
+<div class="card"><b>Transparency</b><p>Do students and families know AI is involved and how the score is used?</p></div>
+<div class="card"><b>Human Oversight</b><p>Does a counselor review context before the intervention decision?</p></div>
+<div class="card"><b>Consequences</b><p>What happens after a high-risk score? Help, restriction, stigma, or loss of opportunity?</p></div>
+</div>
+
+<div class="card" style="margin-top:14px">
+<h3>Your Evaluation</h3>
+<p>Select every change that would make this use more responsible.</p>
+<label><input class="impactCheck" type="checkbox" value="good"> Use the score to offer support, not automatic punishment.</label><br>
+<label><input class="impactCheck" type="checkbox" value="good"> Have a teacher/counselor review context before action.</label><br>
+<label><input class="impactCheck" type="checkbox" value="good"> Test performance across relevant student groups and access conditions.</label><br>
+<label><input class="impactCheck" type="checkbox" value="good"> Remove data that is unnecessary or inappropriate, such as unrelated home activity.</label><br>
+<label><input class="impactCheck" type="checkbox" value="good"> Tell students/families how the system is used and provide a correction/appeal process.</label><br>
+<label><input class="impactCheck" type="checkbox" value="bad"> Keep the model secret so students cannot change their behavior.</label><br>
+<label><input class="impactCheck" type="checkbox" value="bad"> Automatically trust the model because it is more consistent than people.</label><br>
+<button class="btn primary" id="checkImpact" style="margin-top:10px">Check My Analysis</button>
+<div id="impactFeedback"></div>
+</div>
+
+<div class="callout good" style="margin-top:14px"><b>Key idea:</b> Societal and ethical analysis is not only “Is the AI accurate?” It asks <b>who benefits, who carries the risk, whose rights are affected, what the consequences are, and whether people retain meaningful protection and voice.</b></div>
+</section>
+
+<section id="flashcards">
+<div class="sectionHead"><div><h2>9. Flashcards</h2><p>Review the most important concepts from all four learning targets.</p></div><span class="badge" id="flashCounter">1 / 12</span></div>
+<div class="flash" id="flash"></div>
+<button class="btn" id="prevFlash" style="margin-top:10px">← Previous</button><button class="btn primary" id="nextFlash">Next →</button>
+</section>
+
+<section id="quiz">
+<div class="sectionHead"><div><h2>10. Final Mastery Quiz</h2><p>20 MCQs, four options each. Score 16/20 or higher for mastery.</p></div></div>
+<div id="quizArea"></div>
+<button class="btn primary" id="gradeQuiz">Grade Quiz</button><button class="btn" id="resetQuiz">Reset Quiz</button>
+<div class="score" id="quizScore"></div>
+</section>
+
+<section id="glossary">
+<div class="sectionHead"><div><h2>11. Simple-Language Glossary</h2><p>Use this instead of leaving the app to look up key vocabulary.</p></div></div>
+<details><summary>Biased data</summary><p>Data that systematically gives an incomplete, distorted, or unfair picture of the people or situations an AI will encounter.</p></details>
+<details><summary>Representative data</summary><p>Data that adequately reflects the important people, conditions, environments, and cases where the model will be used.</p></details>
+<details><summary>Stakeholder</summary><p>A person or group that uses, builds, manages, benefits from, or can be affected by an AI system.</p></details>
+<details><summary>Proxy variable</summary><p>A measurable feature used as a substitute for something else. A poor proxy can carry social inequality into an AI model.</p></details>
+<details><summary>False positive</summary><p>The system predicts “yes/high risk/match” when the correct result is “no.”</p></details>
+<details><summary>False negative</summary><p>The system predicts “no/low risk/not a match” when the correct result is “yes.”</p></details>
+<details><summary>Framework</summary><p>A structured set of guidance or practices used to organize work. NIST AI RMF is an example.</p></details>
+<details><summary>Principles</summary><p>Broad values or commitments that guide decisions. OECD AI Principles are an example.</p></details>
+<details><summary>Standard</summary><p>A technical or professional specification or process developed to support consistent practice. IEEE develops standards.</p></details>
+<details><summary>Regulation</summary><p>A legally enforceable rule. The EU AI Act is a legal regulatory framework.</p></details>
+<details><summary>Societal impact</summary><p>The broader effect of a technology on people, groups, institutions, opportunity, access, rights, trust, and social systems.</p></details>
+</section>
+
+<section>
+<div class="callout good"><b>Final learning statement:</b> I can investigate biased data, analyze the stakeholders and harms in a real AI ethics case, explain how NIST, OECD, the EU AI Act, and IEEE influence Responsible AI, and evaluate an AI-assisted decision by considering fairness, rights, safety, access, transparency, human oversight, and consequences.</div>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const state={activities:new Set()};
+function progress(){const total=8,n=Math.min(total,state.activities.size),p=Math.round(n/total*100);$('#fill').style.width=p+'%';$('#progressText').textContent=p+'% complete • '+n+'/'+total+' activities'}
+function done(x){state.activities.add(x);progress()}
+const ids=['start','vocab','biasLearn','datasetLab','biasPractice','caseStudy','stakeholders','organizations','orgMatch','impact','flashcards','quiz','glossary'];
+let current='start';
+function go(id){document.getElementById(id).scrollIntoView({behavior:'smooth'})}
+$$('.navbtn').forEach(b=>b.onclick=()=>go(b.dataset.go));
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.25){current=e.target.id;$$('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.go===e.target.id))}}),{threshold:[.25]});
+ids.forEach(id=>obs.observe(document.getElementById(id)));
+
+// TTS and print
+function clean(el){let c=el.cloneNode(true);c.querySelectorAll('button,input,select,script,style').forEach(x=>x.remove());return c.innerText.replace(/\s+/g,' ').trim()}
+function speak(){if(!('speechSynthesis' in window)){alert('Text-to-speech is not supported in this browser.');return}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(clean(document.getElementById(current)));u.rate=parseFloat($('#rate').value);speechSynthesis.speak(u)}
+$('#readBtn').onclick=speak;$('#pauseBtn').onclick=()=>speechSynthesis.pause();$('#resumeBtn').onclick=()=>speechSynthesis.resume();$('#stopBtn').onclick=()=>speechSynthesis.cancel();$('#printBtn').onclick=()=>{speechSynthesis.cancel();window.print()};
+
+
+// Essential vocabulary interactive checks
+const featureTargetQs=[
+{q:'In a student-risk model, attendance percentage is used as an input.',o:['Feature','Target','Label','Model output'],a:0,e:'Attendance is a feature because it is information the model uses.'},
+{q:'The model is trying to predict whether a student will fail a course.',o:['Feature','Target','Proxy','Sampling method'],a:1,e:'Course failure risk is the target because it is what the model is trying to predict.'},
+{q:'Years of job experience is used by a hiring model.',o:['Feature','Target','False positive','Label bias'],a:0,e:'Years of experience is an input feature.'},
+{q:'A loan model predicts whether a customer will repay.',o:['Training feature','Target','Proxy only','Subgroup'],a:1,e:'Repayment is the target outcome being predicted.'}
+];
+featureTargetQs.forEach((s,i)=>{
+ let box=document.createElement('div');box.className='soft';box.style.margin='8px 0';box.innerHTML='<b>'+(i+1)+'. '+s.q+'</b>';
+ s.o.forEach((o,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;box.querySelectorAll('.choice').forEach((x,k)=>{if(k===s.a)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});let f=document.createElement('div');f.className='feedback show';f.textContent=s.e;box.appendChild(f);done('vocab')};box.appendChild(b)});
+ $('#featureTargetArea').appendChild(box)
+});
+
+const proxyQs=[
+{q:'Using healthcare spending as a stand-in for healthcare need.',o:['Good proxy','Risky proxy','Not a proxy','Always fair'],a:1,e:'Risky proxy. Spending can differ from actual need because access to care is unequal.'},
+{q:'Using a calibrated thermometer reading as a measure of body temperature.',o:['Good proxy/measurement','Risky social proxy','Label bias','Historical bias'],a:0,e:'This is a direct, appropriate measurement of temperature.'},
+{q:'Using ZIP code as a stand-in for ability to repay a loan.',o:['Good proxy','Risky proxy','No data issue','Target variable'],a:1,e:'ZIP code can carry neighborhood and demographic information unrelated to individual ability to repay.'},
+{q:'Using completed assignments as one piece of evidence about course participation.',o:['Always perfect','Potentially useful feature, but not the whole picture','Never allowed','Target only'],a:1,e:'It can be useful, but should not be treated as a complete measure of learning or motivation.'}
+];
+proxyQs.forEach((s,i)=>{
+ let box=document.createElement('div');box.className='soft';box.style.margin='8px 0';box.innerHTML='<b>'+(i+1)+'. '+s.q+'</b>';
+ s.o.forEach((o,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;box.querySelectorAll('.choice').forEach((x,k)=>{if(k===s.a)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});let f=document.createElement('div');f.className='feedback show';f.textContent=s.e;box.appendChild(f);done('vocab')};box.appendChild(b)});
+ $('#proxyCheckArea').appendChild(box)
+});
+
+const vocabMatch=[
+['Historical Data','Information collected from events or decisions that happened in the past.'],
+['Feature','A piece of information used by the model as input.'],
+['Target Variable','What the model is trying to predict.'],
+['Proxy Variable','A measurable stand-in used to represent something else.'],
+['Representative Data','Data that adequately reflects the people and conditions where the AI will be used.'],
+['False Positive','The AI says yes when the correct answer is no.']
+];
+let vocabSelected=null,vocabSolved=0;
+vocabMatch.forEach(([t])=>{let b=document.createElement('button');b.className='btn term';b.textContent=t;b.dataset.term=t;b.onclick=()=>{$$('#vocabTerms .btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');vocabSelected=t};$('#vocabTerms').appendChild(b)});
+[...vocabMatch].sort(()=>Math.random()-.5).forEach(([t,d])=>{let z=document.createElement('div');z.className='target';z.innerHTML='<b>'+d+'</b><div class="small"></div>';z.onclick=()=>{if(!vocabSelected||z.dataset.done)return;if(vocabSelected===t){z.dataset.done=1;z.classList.add('done');z.querySelector('div').textContent='✓ '+vocabSelected;const src=$$('#vocabTerms .btn').find(x=>x.dataset.term===vocabSelected);if(src)src.remove();vocabSelected=null;vocabSolved++;$('#vocabStatus').textContent='Correct matches: '+vocabSolved+'/'+vocabMatch.length;if(vocabSolved===vocabMatch.length)done('vocab')}else $('#vocabStatus').textContent='Try again. Re-read the simple definitions above.'};$('#vocabTargets').appendChild(z)});
+
+// Dataset simulation
+function updateDataset(){
+ const rep=+$('#repSlider').value,gap=+$('#gapSlider').value;
+ $('#repLabel').textContent=rep+'%';$('#gapLabel').textContent=gap+' points';
+ $('#aCount').textContent=100-rep;$('#bCount').textContent=rep;
+ let a=Math.round(72-(50-rep)*.08);
+ let b=Math.max(20,Math.round(a-gap*.8-(30-rep)*.15));
+ $('#aRate').textContent=a+'%';$('#bRate').textContent=b+'%';$('#aBar').style.width=a+'%';$('#bBar').style.width=b+'%';
+ const d=a-b;
+ $('#dataMessage').innerHTML=d>15?'<b>Large simulated disparity:</b> Group B is selected '+d+' percentage points less often. Investigate representation, historical labels, proxies, and whether the target reflects actual job performance.':'<b>Smaller simulated disparity:</b> Do not conclude the model is fair. Continue checking subgroup errors, data quality, proxies, and real-world consequences.';
+}
+$('#repSlider').oninput=updateDataset;$('#gapSlider').oninput=updateDataset;updateDataset();
+$('#checkDataset').onclick=()=>{const xs=$$('.dataCheck'),g=xs.filter(x=>x.value==='good'&&x.checked).length,b=xs.filter(x=>x.value==='bad'&&x.checked).length,ok=g===5&&b===0;$('#datasetFeedback').innerHTML=ok?'<div class="callout good" style="margin-top:10px">Excellent investigation. You checked representation, history, proxies, subgroup outcomes, and external testing.</div>':'<div class="callout warn" style="margin-top:10px">You selected '+g+' of 5 appropriate checks. High overall accuracy does not remove the need for subgroup testing.</div>';if(ok)done('dataset')};
+
+// Bias scenarios
+const biasQ=[
+{q:'A speech model is trained mostly on recordings from one accent.',o:['Representation bias','Security failure','Transparency problem','Random error'],a:0,e:'Representation bias: important users are underrepresented.'},
+{q:'A hiring model learns from ten years of promotion decisions that reflect unequal past opportunity.',o:['Historical bias','Encryption bias','Only model drift','No bias because the data is real'],a:0,e:'Historical bias: accurate records can still encode unequal history.'},
+{q:'A school uses time logged into a website as its main measure of learning.',o:['Measurement bias','Security bias','Transparency only','No problem'],a:0,e:'Measurement bias: login time is an imperfect measure of actual learning.'},
+{q:'Human moderators label the same dialect as “aggressive” more often than other dialects.',o:['Label bias','Only sampling bias','Model drift','Privacy'],a:0,e:'Label bias can enter when human judgments are inconsistent or stereotyped.'},
+{q:'A health model uses healthcare spending as a stand-in for health need.',o:['Proxy bias','Security issue','Only representation bias','Explainability only'],a:0,e:'Proxy bias: cost is not identical to health need.'}
+];
+biasQ.forEach((s,i)=>{let box=document.createElement('div');box.className='card';box.innerHTML='<b>'+(i+1)+'. '+s.q+'</b>';s.o.forEach((o,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;box.querySelectorAll('.choice').forEach((x,k)=>{if(k===s.a)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});let f=document.createElement('div');f.className='feedback show';f.textContent=s.e;box.appendChild(f);done('biasPractice')};box.appendChild(b)});$('#biasScenarioArea').appendChild(box)});
+
+// Stakeholder case questions
+const stake=[
+{q:'Who is a stakeholder in the Amazon recruiting case?',o:['Only software engineers','Only rejected applicants','Applicants, recruiters, Amazon, employees, and society','Only Amazon executives'],a:2,e:'Stakeholders include anyone who builds, uses, manages, benefits from, or is affected by the system.'},
+{q:'What was the main potential harm?',o:['Résumés became longer','Qualified applicants associated with women could receive lower rankings and lose opportunity','The system used too little electricity','Recruiters had to learn Python'],a:1,e:'The ethical harm concerns access to employment and unequal treatment.'},
+{q:'What contributed to the problem?',o:['Only a coding typo','Historical imbalance and proxy features in résumé data','A computer virus','Too many female examples'],a:1,e:'Historical data and correlated proxy features allowed gender-related patterns to influence rankings.'},
+{q:'Why was abandoning the system potentially responsible?',o:['Responsible AI always bans automation','Amazon could not guarantee that discriminatory proxy patterns were controlled well enough','AI cannot be used in hiring under any circumstances','The model was too slow'],a:1,e:'Not deploying is a valid mitigation when risk cannot be controlled sufficiently.'}
+];
+stake.forEach((s,i)=>{let box=document.createElement('div');box.className='card';box.innerHTML='<b>'+(i+1)+'. '+s.q+'</b>';s.o.forEach((o,j)=>{let b=document.createElement('button');b.className='choice';b.textContent=o;b.onclick=()=>{if(box.dataset.done)return;box.dataset.done=1;box.querySelectorAll('.choice').forEach((x,k)=>{if(k===s.a)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});let f=document.createElement('div');f.className='feedback show';f.textContent=s.e;box.appendChild(f);done('case')};box.appendChild(b)});$('#stakeholderQuestions').appendChild(box)});
+
+// Organization matching
+const orgs=[
+['NIST','Voluntary AI risk-management framework; Govern, Map, Measure, Manage.'],
+['OECD','International AI principles promoting trustworthy AI, human rights, and democratic values.'],
+['EU AI Act','Risk-based legal regulation creating enforceable AI obligations within its scope.'],
+['IEEE','Technical and professional standards, including work on ethical and societal considerations.']
+];
+let orgSelected=null,orgSolved=0;
+orgs.forEach(([t])=>{let b=document.createElement('button');b.className='btn term';b.textContent=t;b.dataset.term=t;b.onclick=()=>{$$('#orgTerms .btn').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');orgSelected=t};$('#orgTerms').appendChild(b)});
+[...orgs].sort(()=>Math.random()-.5).forEach(([t,d])=>{let z=document.createElement('div');z.className='target';z.innerHTML='<b>'+d+'</b><div class="small"></div>';z.onclick=()=>{if(!orgSelected||z.dataset.done)return;if(orgSelected===t){z.dataset.done=1;z.classList.add('done');z.querySelector('div').textContent='✓ '+orgSelected;const src=$$('#orgTerms .btn').find(x=>x.dataset.term===orgSelected);if(src)src.remove();orgSelected=null;orgSolved++;$('#orgStatus').textContent='Correct matches: '+orgSolved+'/4';if(orgSolved===4)done('organizations')}else $('#orgStatus').textContent='Try again. Use the memory rule: framework, principles, law, standards.'};$('#orgTargets').appendChild(z)});
+
+// Impact audit
+$('#checkImpact').onclick=()=>{const xs=$$('.impactCheck'),g=xs.filter(x=>x.value==='good'&&x.checked).length,b=xs.filter(x=>x.value==='bad'&&x.checked).length,ok=g===5&&b===0;$('#impactFeedback').innerHTML=ok?'<div class="callout good" style="margin-top:10px">Excellent. Your analysis protects fairness, privacy, transparency, human oversight, appeal, and student well-being.</div>':'<div class="callout warn" style="margin-top:10px">You selected '+g+' of 5 responsible changes. Ethical analysis should not rely on secrecy or automatic trust in the model.</div>';if(ok)done('impact')};
+
+// Flashcards
+const flashcards=[
+['Training data contains very few examples from one important population.','Representation bias'],
+['Past decisions in the dataset already reflect unequal opportunity.','Historical bias'],
+['The model uses an imperfect stand-in for what we really care about.','Proxy / measurement bias'],
+['Who builds, uses, benefits from, or is affected by the AI?','Stakeholders'],
+['What type of tool is the NIST AI RMF?','A voluntary risk-management framework'],
+['What does OECD mainly contribute?','International principles and policy guidance for trustworthy AI'],
+['What makes the EU AI Act different?','It is a legal regulatory framework with enforceable obligations within scope'],
+['What does IEEE contribute?','Technical/professional standards and ethical engineering guidance'],
+['Who benefits? Who may be harmed?','A core societal and ethical impact question'],
+['Can people understand that AI is used and challenge an outcome?','Transparency + human oversight'],
+['Could differences in internet access distort a student-risk model?','Yes — access differences can create biased or misleading data'],
+['What is one responsible response when risk cannot be controlled?','Restrict, pause, redesign, or do not deploy the AI']
+];
+let fi=0,rev=false;
+function renderFlash(){rev=false;$('#flashCounter').textContent=(fi+1)+' / '+flashcards.length;$('#flash').innerHTML='<div><b>Think first</b><br><br>'+flashcards[fi][0]+'<br><span class="small">Click to reveal</span></div>'}
+$('#flash').onclick=()=>{rev=!rev;$('#flash').innerHTML=rev?'<div><b>Answer</b><br><br>'+flashcards[fi][1]+'</div>':'<div><b>Think first</b><br><br>'+flashcards[fi][0]+'<br><span class="small">Click to reveal</span></div>';done('flash')};
+$('#nextFlash').onclick=()=>{fi=(fi+1)%flashcards.length;renderFlash()};$('#prevFlash').onclick=()=>{fi=(fi-1+flashcards.length)%flashcards.length;renderFlash()};renderFlash();
+
+// Quiz
+const quiz=[
+['What is unrepresentative data?',['Data that does not adequately reflect important people or conditions','Any small dataset','Only incorrect data','Only private data'],0],
+['Which is representation bias?',['Training mostly on one accent and deploying to many accents','Using encryption','Explaining a decision','Assigning accountability'],0],
+['Historical bias means:',['The dataset records past patterns that may already be unequal','The data is old so it is always useless','The model has no history','The model was hacked'],0],
+['Using website login time as a measure of learning is mainly:',['Measurement bias','Security','Transparency','Human oversight'],0],
+['What is a proxy variable?',['A stand-in used to represent something else','A backup server','A legal standard','A stakeholder'],0],
+['Who is a stakeholder?',['Anyone who builds, uses, manages, benefits from, or can be affected by an AI system','Only developers','Only customers','Only regulators'],0],
+['The Amazon recruiting case mainly shows that:',['Historical and proxy patterns can influence AI hiring rankings','AI cannot process résumés','All hiring algorithms are illegal','Only random errors matter'],0],
+['Why can removing a gender column be insufficient?',['Other features may act as proxies for gender','Gender cannot be represented in data','It guarantees fairness','It prevents training'],0],
+['NIST AI RMF is best described as:',['A voluntary risk-management framework','An EU law','A hiring model','A social media policy'],0],
+['The four NIST AI RMF functions are:',['Govern, Map, Measure, Manage','Build, Train, Sell, Delete','Fair, Safe, Fast, Cheap','Plan, Code, Test, Market'],0],
+['OECD mainly influences Responsible AI through:',['International principles and policy guidance','A single commercial AI model','U.S. criminal law','Hardware standards only'],0],
+['The EU AI Act is:',['A risk-based legal regulatory framework','A voluntary NIST guide','An IEEE engineering textbook','A company ethics statement'],0],
+['IEEE mainly contributes through:',['Technical/professional standards and guidance','Government tax rules','Hiring decisions','Healthcare insurance'],0],
+['Which memory rule is accurate?',['NIST=framework, OECD=principles, EU AI Act=regulation, IEEE=standards','NIST=law, OECD=model, EU=dataset, IEEE=chatbot','All four are laws','All four are companies'],0],
+['Societal impact analysis should ask:',['Who benefits, who may be harmed, and what consequences may occur','Only whether accuracy is high','Only whether the AI is fast','Only whether it saves money'],0],
+['A student-risk model uses home internet activity. What should be considered?',['Access differences and privacy may distort or make the data inappropriate','Internet activity always proves motivation','No ethical issue exists','Only model speed'],0],
+['Why is an appeal process important?',['It gives affected people a way to challenge mistakes or missing context','It makes AI more accurate automatically','It replaces transparency','It removes accountability'],0],
+['A high-risk score automatically punishes a student without review. Main concern?',['Human oversight and harmful consequences','Only security','Only storage','No concern if accuracy is high'],0],
+['What is a responsible response if a model creates serious uncontrolled harm?',['Redesign, restrict, pause, or stop it','Hide the harm','Use it more often','Remove testing'],0],
+['Which statement best summarizes the learning objective?',['Investigate data bias, analyze real harms and stakeholders, recognize major Responsible AI institutions, and evaluate societal consequences','Memorize four acronyms only','Learn one AI algorithm','Focus only on accuracy'],0]
+];
+function buildQuiz(){ $('#quizArea').innerHTML='';$('#quizScore').textContent='';quiz.forEach((q,i)=>{let d=document.createElement('div');d.className='quizQ';d.innerHTML='<b>'+(i+1)+'. '+q[0]+'</b>';q[1].forEach((o,j)=>{let l=document.createElement('label');l.innerHTML='<input type="radio" name="q'+i+'" value="'+j+'"> '+o;d.appendChild(l)});$('#quizArea').appendChild(d)})}
+$('#gradeQuiz').onclick=()=>{let s=0;quiz.forEach((q,i)=>{let x=document.querySelector('input[name=q'+i+']:checked');if(x&&+x.value===q[2])s++});$('#quizScore').textContent='Score: '+s+'/20 '+(s>=16?'— Mastery achieved ✅':'— Review the lesson and try again.');if(s>=16)done('quiz')};
+$('#resetQuiz').onclick=buildQuiz;buildQuiz();progress();
+</script>
+</body>
+</html>
